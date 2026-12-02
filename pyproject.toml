@@ -26,7 +26,6 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11", 
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: GIS",
@@ -34,7 +33,25 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Visualization"
 ]
 requires-python = ">= 3.11"
-dependencies = [ "geopandas", "numpy", "pandas", "scipy", "shapely", "typer", "tqdm", "questionary", "tomli-w", "matplotlib", "hydrofunctions"]
+dependencies = [
+    "geopandas",
+    "hydrofunctions",
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "panel>=1.0.0",
+    "psutil",
+    "questionary",
+    "rapidfuzz",
+    "rasterio",
+    "rich",
+    "scipy",
+    "shapely",
+    "tomli-w",
+    "tqdm",
+    "typer",
+    "xarray",
+]
 
 [project.urls]
 Homepage = "https://github.com/dharhas/hydrosurvey"
@@ -71,7 +88,7 @@ requires = ["hatchling", "hatch-vcs"]
 source = "vcs"
 fallback-version = "0.0.0"
 
-[tool.pixi.project]
+[tool.pixi.workspace]
 channels = ["conda-forge"]
 platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
 
@@ -86,7 +103,7 @@ python = "3.12.*"
 
 [tool.pixi.environments]
 dev = ["py311"]
-build = ["build"]
+build = { features = ["build"], no-default-feature = true }
 test-py311 = ["test", "py311"]
 test-py312 = ["test", "py312"]
 
@@ -94,14 +111,19 @@ test-py312 = ["test", "py312"]
 hstools = "hydrosurvey.cli:app"
 
 [tool.pixi.tasks]
-build = "python -m build"
 test = "pytest tests/"
 lint = "ruff check src/ tests/"
 typecheck = "mypy src/"
 
-[tool.pixi.feature.build]
-dependencies = { conda-build = "*" }
-tasks = { build = "conda build recipe" }
+[tool.pixi.feature.build.dependencies]
+rattler-build = "*"
+python-build = "*"
+hatchling = "*"
+hatch-vcs = "*"
+
+[tool.pixi.feature.build.tasks]
+build-wheel = "python -m build"
+build-conda = "rattler-build build --recipe recipe --output-dir output"
 
 [tool.pixi.dependencies]
 python = ">3.11,<3.13"
@@ -119,6 +141,8 @@ typer = ">=0.16.0,<0.17"
 questionary = ">=2.1.0,<3"
 tomli-w = ">=1.2.0,<2"
 rioxarray = ">=0.19.0,<0.20"
+psutil = "*"
+rich = "*"
 matplotlib = ">=3.10.3,<4"
 watchfiles = ">=1.1.0,<2"
 jupyter_bokeh = ">=4.0.5,<5"

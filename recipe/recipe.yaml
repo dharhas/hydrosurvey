@@ -1,0 +1,73 @@
+# rattler-build recipe for hydrosurvey
+# Build locally:  HYDROSURVEY_VERSION=0.4.2 pixi run build-conda
+# In CI the version is taken from the git tag (see .github/workflows/release.yml).
+context:
+  version: ${{ env.get("HYDROSURVEY_VERSION", default="0.0.0.dev0") }}
+  python_min: "3.11"
+
+package:
+  name: hydrosurvey
+  version: ${{ version }}
+
+source:
+  path: ../
+
+build:
+  number: 0
+  noarch: python
+  script:
+    env:
+      # hatch-vcs cannot see git metadata inside the build sandbox
+      SETUPTOOLS_SCM_PRETEND_VERSION: ${{ version }}
+    content: python -m pip install . --no-deps --no-build-isolation -vv
+  python:
+    entry_points:
+      - hstools = hydrosurvey.cli:app
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - pip
+    - hatchling
+    - hatch-vcs
+  run:
+    - python >=${{ python_min }}
+    - geopandas
+    - hydrofunctions
+    - matplotlib-base
+    - numpy
+    - pandas
+    - panel >=1.0
+    - psutil
+    - questionary
+    - rapidfuzz
+    - rasterio
+    - rich
+    - scipy
+    - shapely
+    - tomli-w
+    - tqdm
+    - typer
+    - xarray
+
+tests:
+  - python:
+      imports:
+        - hydrosurvey
+        - hydrosurvey.cli
+        - hydrosurvey.gui
+      python_version: ${{ python_min }}.*
+  - requirements:
+      run:
+        - python ${{ python_min }}.*
+    script:
+      - hstools --help
+      - hstools --version
+
+about:
+  homepage: https://github.com/dharhas/hydrosurvey
+  repository: https://github.com/dharhas/hydrosurvey
+  documentation: https://github.com/dharhas/hydrosurvey#readme
+  license: MIT
+  license_file: LICENSE
+  summary: Tools for processing and analyzing hydroacoustic survey data from lakes and reservoirs
